@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.20)
+project({{ project_name }} VERSION {{ project_version | default('0.1.0') }} LANGUAGES CXX)
+
+# C++ Standard
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Export compile commands for clang-tidy
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Compiler warnings
+if(MSVC)
+    add_compile_options(/W4 /WX)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic -Werror)
+endif()
+
+# Header-only library target
+add_library(${PROJECT_NAME} INTERFACE)
+
+# Include directories
+target_include_directories(${PROJECT_NAME}
+    INTERFACE
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:include>
+)
+
+# Ensure consumers request the minimum standard
+target_compile_features(${PROJECT_NAME} INTERFACE cxx_std_20)
+
+# Testing
+enable_testing()
